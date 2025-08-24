@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>WEINVEST - השקעות נדל״ן</title>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans&display=swap" rel="stylesheet">
+  <style>
+    body { background-color:#0b1a2e; color:#d4af37; font-family:'Open Sans',sans-serif; margin:0; padding:0; text-align:center; }
+    .container { padding:50px 20px; }
+    h1 { font-size:2.5em; margin-bottom:10px; }
+    h2 { font-size:1.5em; margin-bottom:20px; }
+    p { font-size:1.1em; max-width:600px; margin:0 auto 30px; }
+    form { margin-bottom: 10px; }
+    input[type="text"], input[type="email"] { padding:10px; margin:5px; border:none; border-radius:5px; width:250px; }
+    input[type="submit"] { padding:10px 20px; background-color:#d4af37; color:#0b1a2e; border:none; border-radius:5px; cursor:pointer; font-weight:bold; }
+    input[type="submit"]:disabled { opacity:0.6; cursor:not-allowed; }
+    footer { background-color:#0b1a2e; padding:20px; color:#d4af37; }
+    a { color:#d4af37; text-decoration:none; }
+    #formMsg { min-height: 22px; margin-top:8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>WEINVEST</h1>
+    <h2>השקעות נדל״ן ברמה אחרת – בקרוב</h2>
+    <p>פלטפורמה חדשה ובלעדית להשקעות בנכסים מניבים בישראל – מיועדת למשקיעים שמחפשים איכות, יציבות ותשואה. האתר יציע ניתוחים מקצועיים, מידע אמין ותיקי השקעה שנבחרו בקפידה – הכל תחת מעטפת דיסקרטית, אלגנטית וממוקדת תוצאות.</p>
+
+    <!-- Form -->
+    <form id="waitlistForm">
+      <!-- Honeypot to reduce spam (must stay empty) -->
+      <input type="text" name="company" style="display:none" tabindex="-1" autocomplete="off">
+      <!-- Use EmailJS default variable names -->
+      <input type="text"  name="from_name" placeholder="שם מלא" required>
+      <input type="email" name="email_id"  placeholder="אימייל" required>
+      <input type="submit" value="הצטרפו להשקה">
+    </form>
+    <div id="formMsg"></div>
+  </div>
+
+  <footer>
+    <h3>יצירת קשר</h3>
+    <p>טלפון: 03-5188811</p>
+    <p>דוא"ל: <a href="mailto:info@weinvestil.com">info@weinvestil.com</a></p>
+    <p>כתובת: מגדלי Life, הירקון 3 בני ברק</p>
+  </footer>
+
+  <!-- EmailJS SDK (v4) -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script>
+    // 1) Put your Public Key from Account → API Keys
+    emailjs.init({ publicKey: "7FshSxtbSJOumw_Dl"});
+
+    const form = document.getElementById("waitlistForm");
+    const statusEl = document.getElementById("formMsg");
+    const submitBtn = form.querySelector('input[type="submit"]');
+
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      // Honeypot: if filled, likely a bot
+      if (form.company && form.company.value) return;
+
+      const name  = form.querySelector('input[name="from_name"]').value.trim();
+      const email = form.querySelector('input[name="email_id"]').value.trim();
+
+      // Log to console (what you asked for)
+      console.log(`שם: ${name}\nאימייל: ${email}`);
+
+      statusEl.textContent = "שולח…";
+      submitBtn.disabled = true;
+
+      // 2) YOUR_SERVICE_ID from Email Services
+      // 3) YOUR_TEMPLATE_ID from Email Templates
+      emailjs.sendForm("service_85fmiri", "template_u3mc75d", form)
+        .then(() => {
+          statusEl.textContent = "נרשמתם בהצלחה! ניצור קשר בקרוב.";
+          form.reset();
+        })
+        .catch((err) => {
+          console.error("EmailJS error:", err);
+          statusEl.textContent = "אירעה שגיאה בשליחה. נסו שוב בעוד רגע.";
+        })
+        .finally(() => {
+          submitBtn.disabled = false;
+        });
+    });
+  </script>
+</body>
+</html>
